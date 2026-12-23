@@ -15,11 +15,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Public+Sans:wght@400;500&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="assets/frames/poster.jpg">
-  <link rel="stylesheet" href="estilo.css">
+  <link rel="stylesheet" href="estilo.css?v=20261223">
 </head>
 <body>
 
-<header class="topo">
+<header class="topo topo--filme">
   <a href="#inicio" class="marca" aria-label="Datê Ateliê, início">
     <img src="assets/logo-nome.png" alt="Datê Ateliê" class="marca-logo" width="823" height="187">
   </a>
@@ -34,7 +34,7 @@
 
 <main>
 
-  <section id="inicio" class="cine cine--limpa" style="--altura: 380svh" aria-label="Abertura: a bolsa casinha sendo montada">
+  <section id="inicio" class="cine cine--limpa" aria-label="Abertura: do corte do tecido à costura, à estampa na prensa e à entrega da bolsa casinha em uma festa">
     <div class="cine-palco">
       <img class="cine-poster" src="assets/frames/poster.jpg" alt="" fetchpriority="high">
       <canvas class="cine-canvas" aria-hidden="true"></canvas>
@@ -128,22 +128,46 @@
       </div>
       <ul class="galeria">
         <li class="projeto" data-categoria="infantil">
-          <figure><img src="assets/img/produto-lancheiras.webp" alt="Lancheiras retangulares com estampa chevron e borboletas, personalizadas com nome" loading="lazy"></figure>
-          <h3>Chevron e borboletas</h3>
-          <p>Lancheira retangular · nome e idade · duas estampas</p>
-          <a href="#orcamento" class="link" data-projeto="Chevron e borboletas" data-evento="Festa infantil">Quero um projeto assim</a>
+          <div class="projeto-palco">
+          <figure class="montagem" data-quadros="assets/produtos/casinha" role="img" aria-label="As partes da bolsa casinha se juntam até a bolsa ficar pronta">
+            <img class="montagem-poster" src="assets/produtos/casinha-pronta.webp" alt="" width="1280" height="720" loading="lazy">
+            <canvas class="montagem-canvas" aria-hidden="true"></canvas>
+          </figure>
+          <div class="projeto-texto">
+            <h3>Casinha borboleta e passarinho</h3>
+            <p>Bolsa casinha · nome e idade · rosa e azul</p>
+            <a href="#orcamento" class="link" data-projeto="Casinha borboleta e passarinho" data-evento="Festa infantil">Quero um projeto assim</a>
+            <img class="projeto-real" src="assets/img/produto-casinhas.webp" alt="Bolsas casinha rosa e azul com borboleta, passarinho e casinhas de pássaro, personalizadas com nome" loading="lazy">
+          </div>
+          </div>
         </li>
         <li class="projeto" data-categoria="infantil">
-          <figure><img src="assets/img/produto-casinhas.webp" alt="Bolsas casinha rosa e azul com borboleta, passarinho e casinhas de pássaro, personalizadas com nome" loading="lazy"></figure>
-          <h3>Casinha borboleta e passarinho</h3>
-          <p>Bolsa casinha · nome e idade · rosa e azul</p>
-          <a href="#orcamento" class="link" data-projeto="Casinha borboleta e passarinho" data-evento="Festa infantil">Quero um projeto assim</a>
+          <div class="projeto-palco">
+          <figure class="montagem" data-quadros="assets/produtos/lancheira" role="img" aria-label="As partes da lancheira de borboletas se juntam até a lancheira ficar pronta">
+            <img class="montagem-poster" src="assets/produtos/lancheira-pronta.webp" alt="" width="1280" height="720" loading="lazy">
+            <canvas class="montagem-canvas" aria-hidden="true"></canvas>
+          </figure>
+          <div class="projeto-texto">
+            <h3>Chevron e borboletas</h3>
+            <p>Lancheira retangular · nome e idade · duas estampas</p>
+            <a href="#orcamento" class="link" data-projeto="Chevron e borboletas" data-evento="Festa infantil">Quero um projeto assim</a>
+            <img class="projeto-real" src="assets/img/produto-lancheiras.webp" alt="Lancheiras retangulares com estampa chevron e borboletas, personalizadas com nome" loading="lazy">
+          </div>
+          </div>
         </li>
         <li class="projeto" data-categoria="infantil">
-          <figure><img src="assets/img/produto-transversal.webp" alt="Bolsa transversal com estampa xadrez azul e amarela e alça azul" loading="lazy"></figure>
-          <h3>Xadrez azul e amarelo</h3>
-          <p>Bolsa transversal · alça regulável</p>
-          <a href="#orcamento" class="link" data-projeto="Xadrez azul e amarelo" data-evento="Festa infantil">Quero um projeto assim</a>
+          <div class="projeto-palco">
+          <figure class="montagem" data-quadros="assets/produtos/transversal" role="img" aria-label="As partes da bolsa transversal xadrez se juntam até a bolsa ficar pronta">
+            <img class="montagem-poster" src="assets/produtos/transversal-pronta.webp" alt="" width="1280" height="720" loading="lazy">
+            <canvas class="montagem-canvas" aria-hidden="true"></canvas>
+          </figure>
+          <div class="projeto-texto">
+            <h3>Xadrez azul e amarelo</h3>
+            <p>Bolsa transversal · alça regulável</p>
+            <a href="#orcamento" class="link" data-projeto="Xadrez azul e amarelo" data-evento="Festa infantil">Quero um projeto assim</a>
+            <img class="projeto-real" src="assets/img/produto-transversal.webp" alt="Bolsa transversal com estampa xadrez azul e amarela e alça azul" loading="lazy">
+          </div>
+          </div>
         </li>
       </ul>
     </div>
@@ -306,7 +330,7 @@
   <span class="whats-texto"><small>Atendimento</small>Orçamento pelo WhatsApp</span>
 </a>
 
-<script src="config.js"></script>
-<script src="app.js"></script>
+<script src="config.js?v=20261223"></script>
+<script src="app.js?v=20261223"></script>
 </body>
 </html>

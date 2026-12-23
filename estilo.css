@@ -440,3 +440,55 @@ html:not(.js) .filtros { display: none; }
   .js .momento--primeiro { opacity: 1; transform: none; pointer-events: auto; }
   .momento ~ .momento { display: none; }
 }
+
+/* ── Hero da fabricação ────────────────────────────────────────────────── */
+.cine--limpa { --altura: 620svh; }
+@media (max-width: 900px) { .cine--limpa { --altura: 520svh; } }
+
+/* Enquanto o filme passa: menu transparente, letras claras e uma sombra leve no alto */
+.topo { transition: background-color var(--rapido) var(--ease); }
+.topo::before {
+  content: ""; position: absolute; inset: 0 0 -56px; z-index: -1; pointer-events: none; opacity: 0; /* decorativo */
+  background: linear-gradient(to bottom, rgb(48 42 40 / 0.62), rgb(48 42 40 / 0.34) 52%, transparent);
+  transition: opacity var(--medio) var(--ease);
+}
+.js .topo--filme, .js .topo--filme.rolou { background: transparent; }
+.js .topo--filme::before { opacity: 1; }
+.js .topo--filme::after { opacity: 0; /* decorativo */ }
+.marca-logo { transition: filter var(--medio) var(--ease); }
+.js .topo--filme .marca-logo { filter: brightness(0) invert(1); }
+.js .topo--filme .menu a { color: var(--branco); }
+.js .topo--filme .menu a:hover { color: var(--superficie); }
+.js .topo--filme .botao--topo { background: transparent; border-color: var(--branco); }
+.js .topo--filme .botao--topo:hover { background: var(--acento); border-color: var(--acento); }
+.js .topo--filme .menu-botao { color: var(--branco); border-color: var(--branco); }
+.js .topo--filme :focus-visible { outline-color: var(--branco); }
+
+/* ── Produtos: cada bolsa fica fixa na tela e se monta com a rolagem ───── */
+.galeria { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.projeto { height: 340svh; }
+.projeto-palco {
+  position: sticky; top: 0; height: 100svh; padding-top: 72px;
+  display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 3fr); gap: var(--e7); align-items: center; align-content: center;
+}
+.projeto:nth-child(even) .projeto-palco { grid-template-columns: minmax(0, 3fr) minmax(0, 8fr); }
+.projeto:nth-child(even) .montagem { order: 2; }
+.projeto .montagem { position: relative; margin: 0; aspect-ratio: 16 / 9; border-radius: var(--raio-foto); background: var(--superficie); }
+.projeto .montagem-poster, .montagem-canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.projeto .montagem-poster { -webkit-mask-image: none; mask-image: none; }
+.projeto:hover .montagem-poster { transform: none; }
+.montagem-canvas:not(.pronto) { opacity: 0; }
+.projeto .projeto-real { display: block; width: min(240px, 100%); height: auto; aspect-ratio: 4 / 3; object-fit: cover; margin-top: var(--e6); }
+@media (max-width: 900px) {
+  .projeto { height: 300svh; }
+  .projeto-palco, .projeto:nth-child(even) .projeto-palco { grid-template-columns: minmax(0, 1fr); gap: var(--e5); }
+  .projeto:nth-child(even) .montagem { order: 0; }
+  .projeto .montagem { aspect-ratio: 4 / 3; max-height: 56svh; width: 100%; }
+  .projeto .projeto-real { width: 160px; margin-top: var(--e4); }
+}
+@media (max-width: 900px) and (max-height: 640px) { .projeto .projeto-real { display: none; } }
+html:not(.js) .projeto, html:not(.js) .projeto-palco { height: auto; position: static; padding-block: var(--e6); }
+@media (prefers-reduced-motion: reduce) {
+  .cine--limpa { --altura: 100svh; }
+  .projeto, .projeto-palco { height: auto; position: static; padding-block: var(--e6); }
+}

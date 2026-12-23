@@ -103,6 +103,9 @@
   let formNaTela = false; // o botão flutuante some para não cobrir o "Enviar"
   const aoRolar = () => {
     topo && topo.classList.toggle("rolou", scrollY > 40);
+    // Sobre o filme o menu fica transparente; com o menu do celular aberto, volta ao fundo sólido
+    const menuAberto = document.querySelector(".menu.aberto");
+    topo && topo.classList.toggle("topo--filme", !!cine && !menuAberto && cine.getBoundingClientRect().bottom > topo.offsetHeight);
     whats && whats.classList.toggle("visivel", scrollY > innerHeight * 0.6 && !formNaTela);
   };
   if (formEl) new IntersectionObserver(([e]) => { formNaTela = e.isIntersecting; aoRolar(); }).observe(formEl);
@@ -112,12 +115,13 @@
   const menu = document.querySelector(".menu");
   const menuBotao = document.querySelector(".menu-botao");
   if (menu && menuBotao) {
-    const fechar = () => { menu.classList.remove("aberto"); menuBotao.setAttribute("aria-expanded", "false"); menuBotao.textContent = "Menu"; };
+    const fechar = () => { menu.classList.remove("aberto"); menuBotao.setAttribute("aria-expanded", "false"); menuBotao.textContent = "Menu"; aoRolar(); };
     menuBotao.addEventListener("click", () => {
       const abrir = !menu.classList.contains("aberto");
       menu.classList.toggle("aberto", abrir);
       menuBotao.setAttribute("aria-expanded", String(abrir));
       menuBotao.textContent = abrir ? "Fechar" : "Menu";
+      aoRolar();
       if (abrir) topo.classList.add("rolou");
     });
     menu.querySelectorAll("a").forEach((a) => a.addEventListener("click", fechar));
@@ -162,6 +166,65 @@
     }
     caixaFiltros.hidden = false;
   }
+
+  /* ── Produtos: a bolsa fica fixa e as partes se juntam com a rolagem ──── */
+  if (!reduzir && "IntersectionObserver" in window) document.querySelectorAll(".projeto").forEach((proj) => {
+    const fig = proj.querySelector(".montagem");
+    if (!fig) return;
+    const TOTAL = 96, INICIO = 0.06, FIM = 0.8; // antes: peças paradas; depois: bolsa pronta para ver com calma
+    const cv = fig.querySelector(".montagem-canvas"), g = cv.getContext("2d");
+    const pasta = `${fig.dataset.quadros}/${matchMedia("(max-width: 900px)").matches ? "mobile" : "desktop"}`;
+    fig.querySelector(".montagem-poster").src = `${pasta}/f_0001.webp`; // enquanto carrega, mostra as peças soltas
+    const quadros = new Array(TOTAL);
+    let iniciado = false, visivel = false, atual = 0, desenhado = -1;
+    const pronto = (i) => quadros[i] && quadros[i].complete && quadros[i].naturalWidth;
+    const carregar = () => {
+      if (iniciado) return; iniciado = true;
+      const ordem = [...new Set([12, 6, 3, 1].flatMap((passo) => Array.from({ length: Math.ceil(TOTAL / passo) }, (_, k) => k * passo)))];
+      let k = 0;
+      const proximo = () => {
+        if (k >= ordem.length) return;
+        const i = ordem[k++], im = new Image();
+        im.decoding = "async"; quadros[i] = im;
+        im.onload = () => { desenhar(true); proximo(); };
+        im.onerror = proximo;
+        im.src = `${pasta}/f_${String(i + 1).padStart(4, "0")}.webp`;
+      };
+      for (let n = 0; n < 6; n++) proximo();
+    };
+    function desenhar(forcar) {
+      const i = Math.round(atual);
+      let q = -1;
+      for (let d = 0; d < TOTAL && q < 0; d++) q = pronto(i - d) ? i - d : pronto(i + d) ? i + d : -1;
+      if (q < 0 || (q === desenhado && !forcar)) return;
+      const im = quadros[q], e = Math.max(cv.width / im.naturalWidth, cv.height / im.naturalHeight);
+      const w = im.naturalWidth * e, h = im.naturalHeight * e;
+      g.drawImage(im, (cv.width - w) / 2, (cv.height - h) / 2, w, h);
+      desenhado = q; cv.classList.add("pronto");
+    }
+    const ajustar = () => {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      cv.width = Math.round(cv.clientWidth * dpr); cv.height = Math.round(cv.clientHeight * dpr);
+      desenhar(true);
+    };
+    const alvo = () => {
+      const p = -proj.getBoundingClientRect().top / (proj.offsetHeight - innerHeight || 1);
+      return Math.min(1, Math.max(0, (p - INICIO) / (FIM - INICIO))) * (TOTAL - 1);
+    };
+    const laco = () => {
+      if (!visivel) return;
+      const a = alvo();
+      atual += (a - atual) * 0.18; if (Math.abs(a - atual) < 0.05) atual = a;
+      desenhar();
+      requestAnimationFrame(laco);
+    };
+    addEventListener("resize", ajustar);
+    new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); atual = alvo(); ajustar(); carregar(); } }, { rootMargin: "150% 0px" }).observe(proj);
+    new IntersectionObserver(([e]) => {
+      const antes = visivel; visivel = e.isIntersecting;
+      if (visivel && !antes) requestAnimationFrame(laco);
+    }).observe(proj);
+  });
 
   /* Estrelas dos depoimentos: só quando a nota real estiver em data-nota */
   const ESTRELA = (fill) => `<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="m${fill}"><stop offset="${fill}%" stop-color="currentColor"/><stop offset="${fill}%" stop-color="currentColor" stop-opacity="0.2"/></linearGradient></defs><path fill="url(#m${fill})" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>`;
