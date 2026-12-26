@@ -44,7 +44,7 @@
     };
 
     const ajustar = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, celular ? 3 : 2);
       canvas.width = Math.round(canvas.clientWidth * dpr);
       canvas.height = Math.round(canvas.clientHeight * dpr);
       desenhado = -1;
@@ -106,7 +106,8 @@
     // Sobre o filme o menu fica transparente; com o menu do celular aberto, volta ao fundo sólido
     const menuAberto = document.querySelector(".menu.aberto");
     topo && topo.classList.toggle("topo--filme", !!cine && !menuAberto && cine.getBoundingClientRect().bottom > topo.offsetHeight);
-    whats && whats.classList.toggle("visivel", scrollY > innerHeight * 0.6 && !formNaTela);
+    whats && whats.classList.toggle("visivel", !formNaTela && (celular && cine ? cine.getBoundingClientRect().bottom < innerHeight * 0.9 // no celular, só depois do filme: não cobre o vídeo
+      : scrollY > innerHeight * 0.6));
   };
   if (formEl) new IntersectionObserver(([e]) => { formNaTela = e.isIntersecting; aoRolar(); }).observe(formEl);
   addEventListener("scroll", aoRolar, { passive: true });
@@ -140,12 +141,9 @@
   document.querySelectorAll("[data-ano]").forEach((el) => (el.textContent = new Date().getFullYear()));
 
   /* ── Links de WhatsApp (botão flutuante e qualquer [data-whats]) ──────── */
-  if (S.whatsapp) {
-    const num = String(S.whatsapp.numero || "").replace(/\D/g, "");
-    const url = num ? `https://wa.me/${num}?text=${encodeURIComponent(S.whatsapp.mensagem || "")}`
-      : `https://api.whatsapp.com/send?text=${encodeURIComponent(S.whatsapp.mensagem || "")}`;
-    document.querySelectorAll("[data-whats]").forEach((a) => { a.href = url; a.target = "_blank"; a.rel = "noopener"; });
-  }
+  const numWhats = String((S.whatsapp && S.whatsapp.numero) || "").replace(/\D/g, "");
+  const linkWhats = (texto) => (numWhats ? `https://wa.me/${numWhats}?text=` : "https://api.whatsapp.com/send?text=") + encodeURIComponent(texto || "");
+  if (S.whatsapp) document.querySelectorAll("[data-whats]").forEach((a) => { a.href = linkWhats(S.whatsapp.mensagem); a.target = "_blank"; a.rel = "noopener"; });
 
   /* ── Galeria: filtro por ocasião e pedido a partir de um projeto ─────── */
   const projetos = [...document.querySelectorAll(".projeto")];
@@ -235,41 +233,74 @@
     el.setAttribute("role", "img"); el.setAttribute("aria-label", `Nota ${String(n).replace(".", ",")} de 5`);
   });
   document.querySelectorAll("[data-projeto]").forEach((a) => a.addEventListener("click", () => {
-    const sel = document.getElementById("f-evento"), msg = document.getElementById("f-msg");
-    if (sel && a.dataset.evento) sel.value = a.dataset.evento;
+    const msg = document.getElementById("f-msg");
+    const tipo = formEl && [...formEl.querySelectorAll("[name=tipo_evento]")].find((r) => r.value === a.dataset.evento);
+    if (tipo) { tipo.checked = true; tipo.dispatchEvent(new Event("change", { bubbles: true })); }
     if (msg && !msg.value.trim()) msg.value = `Quero um projeto parecido com: ${a.dataset.projeto}. `;
   }));
 
-  /* ── Formulário → e-mail ──────────────────────────────────────────────── */
+  /* ── Formulário → WhatsApp (principal) + cópia por e-mail ─────────────── */
   if (formEl && S.contato) {
+    const el = formEl.elements;
     const status = formEl.querySelector(".form-status");
+    const abrir = formEl.querySelector(".form-abrir");
     const botao = formEl.querySelector("button[type=submit]");
-    const avisar = (txt, tipo) => { status.textContent = txt; status.className = `form-status campo--inteiro ${tipo || ""}`; };
+    const anexoTxt = formEl.querySelector("[data-anexo]"), anexoPadrao = anexoTxt.textContent;
+    const avisar = (txt, tipo) => { status.textContent = txt; status.className = `form-status ${tipo || ""}`; };
+    const digitos = (v) => v.replace(/\D/g, "");
 
-    formEl.addEventListener("submit", async (ev) => {
-      ev.preventDefault();
-      if (formEl.elements._honey.value) return; // robô
-      let valido = true;
-      formEl.querySelectorAll("[required]").forEach((c) => {
-        const ok = c.type === "email" ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.value)
-          : c.tagName === "SELECT" ? c.value !== ""
-          : c.name === "quantidade" ? Number.isInteger(Number(c.value)) && Number(c.value) >= 10
-          : c.value.trim().length > 1;
-        c.closest(".campo").classList.toggle("erro", !ok);
-        c.setAttribute("aria-invalid", String(!ok));
-        if (!ok) valido = false;
-      });
-      const qtd = formEl.elements.quantidade;
-      if (qtd && !(Number(qtd.value) >= 10)) { qtd.focus(); return avisar("O pedido mínimo é de 10 bolsas", "falha"); }
-      if (!valido) return avisar("Confira os campos destacados", "falha");
+    const valido = (c) => c.type === "email" ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.value.trim())
+      : c.type === "radio" ? !!el[c.name].value
+      : c.type === "tel" ? /^\d{10,13}$/.test(digitos(c.value))
+      : c.name === "quantidade" ? Number.isInteger(Number(c.value)) && Number(c.value) >= 10
+      : c.value.trim().length > 1;
+    const obrigatorios = [...formEl.querySelectorAll("[required]")];
+    const marcar = (c, ok) => { c.closest(".campo").classList.toggle("erro", !ok); c.setAttribute("aria-invalid", String(!ok)); };
 
+    const atualizar = () => {
+      const feitos = obrigatorios.filter(valido).length;
+      formEl.querySelector("[data-feitos]").textContent = feitos;
+      formEl.querySelector(".form-linha").style.setProperty("--feito", feitos / obrigatorios.length);
+      const f = el.attachment.files[0];
+      anexoTxt.textContent = f ? f.name : anexoPadrao;
+    };
+    const aoMudar = (ev) => {
+      const c = ev.target;
+      const campo = c.closest && c.closest(".campo");
+      const req = campo && campo.querySelector("[required]");
+      if (campo && campo.classList.contains("erro") && (!req || valido(req))) { campo.classList.remove("erro"); if (req) req.removeAttribute("aria-invalid"); }
+      atualizar();
+    };
+    formEl.addEventListener("input", aoMudar);
+    formEl.addEventListener("change", aoMudar);
+    formEl.addEventListener("reset", () => setTimeout(atualizar));
+
+    // (85) 99999-8888 enquanto digita; não mexe se o cursor estiver no meio ou se vier com +55
+    el.whatsapp.addEventListener("input", (ev) => {
+      const c = ev.target, d = digitos(c.value);
+      if (c.selectionStart !== c.value.length || d.length > 11 || d.length < 3 || (ev.inputType || "").startsWith("delete") || c.value.startsWith("+")) return;
+      const corte = d.length > 10 ? 7 : 6;
+      c.value = `(${d.slice(0, 2)}) ${d.slice(2, corte)}${d.length > corte ? "-" + d.slice(corte) : ""}`;
+    });
+    formEl.querySelectorAll("[data-passo]").forEach((b) => b.addEventListener("click", () => {
+      const q = el.quantidade, atual = parseInt(q.value, 10) || 0;
+      q.value = Math.max(10, atual + Number(b.dataset.passo));
+      q.dispatchEvent(new Event("input", { bubbles: true }));
+    }));
+
+    const mensagem = (temImagem) => {
+      const extras = [el.com_nomes.checked && "nomes individuais", el.com_logomarca.checked && "logomarca"].filter(Boolean).join(" e ");
+      return ["Olá! Quero um orçamento de bolsas personalizadas.", "",
+        ...[["Nome", el.nome.value], ["WhatsApp", el.whatsapp.value], ["E-mail", el.email.value], ["Evento", el.tipo_evento.value],
+          ["Data", el.data_evento.value.split("-").reverse().join("/")], ["Quantidade", `${el.quantidade.value} bolsas`],
+          ["Personalização", extras], ["Projeto", el.descricao.value]]
+          .filter(([, v]) => v.trim()).map(([k, v]) => `*${k}:* ${v.trim()}`),
+        ...(temImagem ? ["", "Tenho uma imagem de referência e vou enviar aqui na conversa."] : [])].join("\n");
+    };
+
+    const enviarEmail = async (arquivo) => {
       const fd = new FormData(formEl);
       fd.delete("_honey");
-      const arquivo = formEl.elements.attachment && formEl.elements.attachment.files[0];
-      if (arquivo && arquivo.size > 5 * 1024 * 1024) {
-        formEl.elements.attachment.closest(".campo").classList.add("erro");
-        return avisar("A imagem precisa ter até 5 MB", "falha");
-      }
       if (!arquivo) fd.delete("attachment");
       ["com_nomes", "com_logomarca"].forEach((n) => { if (!fd.has(n)) fd.set(n, "Não"); });
       const assunto = S.contato.assunto || `Novo contato pelo site ${S.nome || ""}`;
@@ -283,22 +314,46 @@
         fd.set("_subject", assunto); fd.set("_template", "table"); fd.set("_captcha", "false");
         opcoes = { headers: { Accept: "application/json" }, body: fd };
       }
+      // keepalive: o e-mail termina de sair mesmo se o celular trocar para o WhatsApp (limite de 64 KB, por isso sem anexo)
+      const r = await fetch(url, { method: "POST", keepalive: !arquivo, ...opcoes });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || j.success === false || j.success === "false") throw new Error(j.message || r.status);
+    };
+
+    formEl.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      if (el._honey.value) return; // robô
+      abrir.hidden = true;
+      const errados = obrigatorios.filter((c) => { const ok = valido(c); marcar(c, ok); return !ok; });
+      if (errados.length) {
+        errados[0].focus();
+        return avisar(errados.length === 1 && errados[0] === el.quantidade ? "O pedido mínimo é de 10 bolsas" : "Confira os campos destacados", "falha");
+      }
+      const arquivo = el.attachment.files[0];
+      if (arquivo && arquivo.size > 5 * 1024 * 1024) {
+        el.attachment.closest(".campo").classList.add("erro");
+        return avisar("A imagem precisa ter até 5 MB", "falha");
+      }
+
+      // A conversa abre já no toque (depois de uma espera o navegador bloquearia a janela)
+      let janela = null;
+      const url = numWhats ? linkWhats(mensagem(!!arquivo)) : "";
+      const envio = enviarEmail(arquivo).then(() => true, (e) => { console.warn("Falha no envio do e-mail:", e); return false; });
+      if (url) {
+        janela = window.open(url, "_blank");
+        if (janela) janela.opener = null;
+        abrir.href = url; abrir.hidden = false;
+        avisar(S.contato.sucesso, "ok");
+      } else avisar("Enviando");
 
       botao.disabled = true;
-      avisar("Enviando");
-      try {
-        const r = await fetch(url, { method: "POST", ...opcoes });
-        const j = await r.json().catch(() => ({}));
-        if (!r.ok || j.success === false || j.success === "false") throw new Error(j.message || r.status);
-        formEl.reset();
-        avisar(S.contato.sucesso || "Recebemos seu contato", "ok");
-      } catch (e) {
-        console.warn("Falha no envio do formulário:", e);
-        avisar(S.contato.falha || "Não foi possível enviar agora", "falha");
-      } finally {
-        botao.disabled = false;
-      }
+      const porEmail = await Promise.race([envio, new Promise((r) => setTimeout(r, 15000, false))]);
+      botao.disabled = false;
+      if (porEmail) formEl.reset();
+      if (!url) avisar(porEmail ? "Recebemos seu pedido. Vamos responder com o orçamento." : S.contato.falha, porEmail ? "ok" : "falha");
+      else if (!janela) location.href = url; // janela bloqueada (ex.: navegador do Instagram): segue na mesma aba
     });
+    atualizar();
   }
   /* ── Zíper real: o vídeo do zíper abre e fecha com a rolagem ─────────── */
   const zip = document.querySelector(".ziper");
