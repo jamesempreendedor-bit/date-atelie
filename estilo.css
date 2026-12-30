@@ -17,6 +17,7 @@
   --pesponto: #C7A987;       /* Champagne: só linhas e costura */
   --foco: #542C35;
   --erro: #A3352F;
+  --preco-antes: #C4261D;    /* preço riscado */
 
   --whats: #1b8a4c;
   --whats-hover: #17783f;
@@ -29,6 +30,7 @@
   --painel-linha: rgb(199 169 135 / 0.38);
   --painel-toque: rgb(199 169 135 / 0.12);
   --painel-erro: #FFB4A6;
+  --painel-preco-antes: #FF8272;
 
   --mascara: #000;
   --sombra-cartao: 0 1px 2px rgb(48 42 40 / 0.06), 0 22px 48px -28px rgb(48 42 40 / 0.45);
@@ -537,18 +539,9 @@ html:not(.js) .projeto, html:not(.js) .projeto-palco { height: auto; position: s
 }
 .campo--linha:focus-within::after { transform: scaleX(1); }
 
-.campo--passo input { padding-right: 96px; -moz-appearance: textfield; }
-.campo--passo input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-.passo { position: absolute; right: 0; bottom: 5px; display: flex; gap: var(--e1); }
-.passo button {
-  width: 44px; height: 44px; padding: 0; font: 400 22px/1 var(--fonte-texto); color: var(--pesponto); cursor: pointer;
-  background: transparent; border: 0; border-radius: var(--raio-foto); transition: background-color var(--rapido) var(--ease);
-}
-.passo button:hover { background: var(--painel-toque); }
-
 .grupo { border: 0; margin: 0; padding: 0; }
 .grupo legend { padding: 0; margin-bottom: var(--e3); font-size: 14px; color: var(--painel-texto-2); }
-.ficha input, .chave input, .anexo input { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+.ficha input, .chave input { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
 .fichas { display: flex; flex-wrap: wrap; gap: var(--e2); }
 .ficha { position: relative; cursor: pointer; }
 .ficha span {
@@ -558,7 +551,7 @@ html:not(.js) .projeto, html:not(.js) .projeto-palco { height: auto; position: s
 }
 .ficha:hover span { border-color: var(--pesponto); }
 .ficha input:checked + span { background: var(--pesponto); border-color: var(--pesponto); color: var(--texto); }
-.ficha input:focus-visible + span, .chave input:focus-visible + .chave-trilho, .anexo input:focus-visible + label { outline: 2px solid var(--pesponto); outline-offset: 3px; }
+.ficha input:focus-visible + span, .chave input:focus-visible + .chave-trilho { outline: 2px solid var(--pesponto); outline-offset: 3px; }
 
 .chaves { display: flex; flex-wrap: wrap; gap: var(--e2) var(--e6); }
 .chaves legend { float: left; width: 100%; }
@@ -570,16 +563,6 @@ html:not(.js) .projeto, html:not(.js) .projeto-palco { height: auto; position: s
 }
 .chave input:checked + .chave-trilho { background: var(--pesponto); }
 .chave input:checked + .chave-trilho::after { transform: translateX(20px); background: var(--painel); }
-
-.anexo { position: relative; }
-.anexo label {
-  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--e1) var(--e4); min-height: 56px; padding: var(--e3) var(--e4);
-  font-size: 16px; cursor: pointer; border: 1px dashed var(--painel-linha); border-radius: var(--raio-foto);
-  transition: border-color var(--rapido) var(--ease), background-color var(--rapido) var(--ease);
-}
-.anexo label:hover { border-color: var(--pesponto); background: var(--painel-toque); }
-.anexo [data-anexo] { min-width: 0; overflow-wrap: anywhere; }
-.anexo small { font-size: 14px; color: var(--painel-texto-2); }
 
 .form-enviar { min-height: 58px; font-size: 17px; color: var(--texto); background: var(--pesponto); border-radius: var(--raio-foto); }
 .form-enviar:hover { background: var(--superficie); }
@@ -593,10 +576,82 @@ html:not(.js) .projeto, html:not(.js) .projeto-palco { height: auto; position: s
 .form-abrir { display: inline-flex; align-items: center; min-height: 44px; color: var(--pesponto); text-underline-offset: 0.25em; }
 .form-abrir[hidden] { display: none; }
 
-.campo.erro input, .campo.erro .ficha span, .campo.erro.anexo label { border-color: var(--painel-erro); }
+.campo.erro input, .campo.erro .ficha span { border-color: var(--painel-erro); }
 .campo.erro > label, .campo.erro legend { color: var(--painel-erro); }
 
 @media (max-width: 760px) {
   .form { grid-template-columns: minmax(0, 1fr); padding: var(--e7) var(--e6); gap: var(--e5); }
   .form-nota { margin-top: calc(var(--e3) * -1); }
 }
+
+/* ── Quantidade e preço: nos produtos (claro) e no formulário (bordô) ──── */
+.quantidades { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.quantidades .ficha span { justify-content: center; padding: 0; font-variant-numeric: tabular-nums; }
+.preco { margin-top: var(--e4); font-variant-numeric: tabular-nums; }
+.preco p { margin: 0; font-size: 15px; line-height: 1.45; }
+.preco s { color: var(--preco-antes); text-decoration-thickness: 1.5px; font-weight: 500; }
+.preco .preco-peca strong { font: 500 32px/1.15 var(--fonte-texto); letter-spacing: -0.02em; color: var(--acento); }
+.preco-total b { font-weight: 500; color: var(--texto); }
+.preco-total span { display: block; }
+
+.escolha .grupo legend { margin-bottom: var(--e2); color: var(--texto-2); }
+.escolha .ficha span { border-color: var(--linha-forte); color: var(--texto); }
+.escolha .ficha:hover span { border-color: var(--acento); }
+.escolha .ficha input:checked + span { background: var(--acento); border-color: var(--acento); color: var(--acento-texto); }
+.escolha .ficha input:focus-visible + span { outline-color: var(--acento); }
+.pedir { width: 100%; min-height: 52px; margin-top: var(--e4); }
+
+.form .preco p { color: var(--painel-texto-2); }
+.form .preco s { color: var(--painel-preco-antes); }
+.form .preco .preco-peca strong { color: var(--pesponto); }
+.form .preco-total b { color: var(--painel-texto); }
+.arte-nota { margin: var(--e3) 0 0; font-size: 15px; color: var(--painel-texto-2); }
+
+@media (min-width: 900.02px) {
+  .projeto-palco { grid-template-columns: minmax(0, 7fr) minmax(300px, 3fr); }
+  .projeto:nth-child(even) .projeto-palco { grid-template-columns: minmax(300px, 3fr) minmax(0, 7fr); }
+}
+.projeto .projeto-real { width: 180px; margin-top: var(--e4); }
+@media (min-width: 900.02px) and (max-height: 740px) { .projeto .projeto-real { display: none; } }
+@media (max-width: 900px) {
+  .projeto-palco, .projeto:nth-child(even) .projeto-palco { gap: var(--e4); }
+  .projeto .montagem { max-height: 32svh; }
+  /* A foto real vira miniatura ao lado do nome, para o preço e o botão caberem na tela */
+  .projeto-texto { position: relative; }
+  .projeto .projeto-real, .projeto:hover .projeto-real { position: absolute; top: 0; right: 0; width: 76px; margin: 0; }
+  .projeto-texto > h3, .projeto-texto > p { padding-right: 92px; }
+  .projeto-texto > p { font-size: 14px; }
+  .preco, .pedir { margin-top: var(--e3); }
+  .preco .preco-peca strong { font-size: 28px; }
+}
+@media (max-width: 900px) and (max-height: 640px) {
+  .projeto .montagem { max-height: 24svh; }
+  .projeto .projeto-real { display: block; }
+  .escolha .ficha span { min-height: 40px; }
+  .escolha .grupo legend { position: absolute; clip-path: inset(50%); }
+}
+@media (max-height: 520px) { /* celular deitado: nada fica fixo */
+  .projeto, .projeto-palco { height: auto; position: static; padding-block: var(--e5); }
+  .projeto .montagem { max-height: none; }
+}
+/* Produto fixo no celular: a imagem ocupa o que sobra; preço e botão sempre inteiros na tela */
+@media (max-width: 900px) and (min-height: 520.02px) and (prefers-reduced-motion: no-preference) {
+  .js .projeto-palco { padding-block: 84px var(--e4); grid-template-rows: minmax(0, auto) auto; }
+  .js .projeto .montagem { aspect-ratio: auto; height: min(75vw, 100svh - 84px - var(--e4) * 2 - 390px); min-height: 90px; max-height: none; }
+}
+@media (max-width: 900px) and (min-height: 520.02px) and (max-height: 640px) and (prefers-reduced-motion: no-preference) {
+  .js .projeto-texto > p { display: none; }
+  .js .projeto .montagem { height: calc(100svh - 84px - var(--e4) * 2 - 310px); }
+}
+
+/* Aviso de antecedência sob a data (a linha do campo fica acima dele) */
+.campo--linha:has(.data-nota)::after { bottom: auto; top: 62px; }
+.data-nota { margin: var(--e2) 0 0; font-size: 15px; line-height: 1.45; color: var(--painel-texto-2); }
+.campo.erro .data-nota { color: var(--painel-erro); }
+.preco .preco-economia { font-weight: 500; color: var(--acento); }
+.form .preco .preco-economia { color: var(--pesponto); }
+/* Sem a descrição (telas baixas), o nome reserva a altura da miniatura para ela não cobrir as quantidades */
+@media (max-width: 900px) and (max-height: 640px) { .projeto-texto > h3 { min-height: 60px; } }
+.pecas { margin-top: var(--e5); }
+.pecas input { -moz-appearance: textfield; appearance: textfield; }
+.pecas input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
